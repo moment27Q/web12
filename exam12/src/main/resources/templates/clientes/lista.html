@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clientes - Sabor Gourmet</title>
+    <th:block th:replace="~{layout/base :: head}"></th:block>
+</head>
+<body>
+    <div th:replace="~{layout/base :: body(contenido=~{::main})}">
+        <main>
+            <!-- Header -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-people"></i> Gestión de Clientes
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="btn-group me-2">
+                        <a href="/clientes/nuevo" class="btn btn-primary" sec:authorize="hasAnyRole('MOZO', 'ADMIN')">
+                            <i class="bi bi-person-plus"></i> Nuevo Cliente
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtros de Búsqueda -->
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <form method="get" action="/clientes/buscar">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label for="dni" class="form-label">Buscar por DNI:</label>
+                                        <input type="text" class="form-control" id="dni" name="dni" 
+                                               th:value="${busquedaDni}" placeholder="Ingrese DNI" maxlength="8">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="nombre" class="form-label">Buscar por Nombre:</label>
+                                        <input type="text" class="form-control" id="nombre" name="nombre" 
+                                               th:value="${busquedaNombre}" placeholder="Ingrese nombre o apellido">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">&nbsp;</label>
+                                        <div class="d-grid gap-2 d-md-flex">
+                                            <button type="submit" class="btn btn-outline-primary">
+                                                <i class="bi bi-search"></i> Buscar
+                                            </button>
+                                            <a href="/clientes" class="btn btn-outline-secondary">
+                                                <i class="bi bi-arrow-clockwise"></i> Limpiar
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Clientes -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Lista de Clientes Registrados</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="tablaClientes">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>DNI</th>
+                                            <th>Nombre Completo</th>
+                                            <th>Teléfono</th>
+                                            <th>Correo</th>
+                                            <th>Estado</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="cliente : ${clientes}">
+                                            <td th:text="${cliente.dni}">12345678</td>
+                                            <td th:text="${cliente.nombreCompleto}">Juan Pérez López</td>
+                                            <td th:text="${cliente.telefono ?: 'No registrado'}">987654321</td>
+                                            <td th:text="${cliente.correo ?: 'No registrado'}">cliente@email.com</td>
+                                            <td>
+                                                <span th:class="'badge ' + (${cliente.estado.name()} == 'ACTIVO' ? 'bg-success' : 'bg-secondary')"
+                                                      th:text="${cliente.estado.name()}">
+                                                    ACTIVO
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a th:href="@{/clientes/{id}(id=${cliente.idCliente})}" 
+                                                       class="btn btn-sm btn-outline-primary" title="Ver detalles">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+                                                    
+                                                    <a th:href="@{/clientes/{id}/editar(id=${cliente.idCliente})}" 
+                                                       class="btn btn-sm btn-outline-warning" title="Editar"
+                                                       sec:authorize="hasAnyRole('MOZO', 'ADMIN')">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </a>
+
+                                                    <!-- Cambiar Estado -->
+                                                    <div class="btn-group" role="group">
+                                                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                                                                data-bs-toggle="dropdown" title="Cambiar estado"
+                                                                sec:authorize="hasAnyRole('MOZO', 'ADMIN')">
+                                                            <i class="bi bi-arrow-repeat"></i>
+                                                        </button>
+                                                        <ul class="dropdown-menu">
+                                                            <li th:if="${cliente.estado.name() == 'ACTIVO'}">
+                                                                <form th:action="@{/clientes/{id}/cambiar-estado(id=${cliente.idCliente})}" 
+                                                                      method="post" class="d-inline">
+                                                                    <input type="hidden" name="estado" value="INACTIVO">
+                                                                    <button type="submit" class="dropdown-item text-warning">
+                                                                        <i class="bi bi-pause-circle"></i> Desactivar
+                                                                    </button>
+                                                                </form>
+                                                            </li>
+                                                            <li th:if="${cliente.estado.name() == 'INACTIVO'}">
+                                                                <form th:action="@{/clientes/{id}/cambiar-estado(id=${cliente.idCliente})}" 
+                                                                      method="post" class="d-inline">
+                                                                    <input type="hidden" name="estado" value="ACTIVO">
+                                                                    <button type="submit" class="dropdown-item text-success">
+                                                                        <i class="bi bi-play-circle"></i> Activar
+                                                                    </button>
+                                                                </form>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(clientes)}">
+                                            <td colspan="6" class="text-center text-muted">
+                                                <i class="bi bi-inbox"></i> No hay clientes registrados
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

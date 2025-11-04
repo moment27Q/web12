@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuevo Cliente - Sabor Gourmet</title>
+    <th:block th:replace="~{layout/base :: head}"></th:block>
+</head>
+<body>
+    <div th:replace="~{layout/base :: body(contenido=~{::main})}">
+        <main>
+            <!-- Header -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-person-plus"></i> Registrar Nuevo Cliente
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="/clientes" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Volver a Lista
+                    </a>
+                </div>
+            </div>
+
+            <!-- Formulario de Registro -->
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card shadow">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="bi bi-person-badge"></i> Información del Cliente
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/clientes/guardar}" th:object="${cliente}" method="post">
+                                
+                                <!-- Información Personal -->
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="dni" class="form-label">
+                                            <i class="bi bi-card-text"></i> DNI <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control" id="dni" th:field="*{dni}" 
+                                               placeholder="Ingrese DNI (8 dígitos)" maxlength="8" required>
+                                        <div th:if="${#fields.hasErrors('dni')}" class="text-danger">
+                                            <small th:errors="*{dni}"></small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="telefono" class="form-label">
+                                            <i class="bi bi-telephone"></i> Teléfono
+                                        </label>
+                                        <input type="text" class="form-control" id="telefono" th:field="*{telefono}" 
+                                               placeholder="Ingrese teléfono (9 dígitos)" maxlength="9">
+                                        <div th:if="${#fields.hasErrors('telefono')}" class="text-danger">
+                                            <small th:errors="*{telefono}"></small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="nombres" class="form-label">
+                                            <i class="bi bi-person"></i> Nombres <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control" id="nombres" th:field="*{nombres}" 
+                                               placeholder="Ingrese nombres" required>
+                                        <div th:if="${#fields.hasErrors('nombres')}" class="text-danger">
+                                            <small th:errors="*{nombres}"></small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="apellidos" class="form-label">
+                                            <i class="bi bi-person"></i> Apellidos <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control" id="apellidos" th:field="*{apellidos}" 
+                                               placeholder="Ingrese apellidos" required>
+                                        <div th:if="${#fields.hasErrors('apellidos')}" class="text-danger">
+                                            <small th:errors="*{apellidos}"></small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-4">
+                                    <div class="col-md-12">
+                                        <label for="correo" class="form-label">
+                                            <i class="bi bi-envelope"></i> Correo Electrónico
+                                        </label>
+                                        <input type="email" class="form-control" id="correo" th:field="*{correo}" 
+                                               placeholder="ejemplo@correo.com">
+                                        <div th:if="${#fields.hasErrors('correo')}" class="text-danger">
+                                            <small th:errors="*{correo}"></small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Información Adicional -->
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle"></i>
+                                    <strong>Información:</strong> Los campos marcados con (*) son obligatorios. 
+                                    El cliente será registrado con estado ACTIVO por defecto.
+                                </div>
+
+                                <!-- Botones de Acción -->
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                    <a href="/clientes" class="btn btn-secondary me-md-2">
+                                        <i class="bi bi-x-circle"></i> Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle"></i> Registrar Cliente
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Validación de DNI en tiempo real
+        document.getElementById('dni').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // Validación de teléfono en tiempo real
+        document.getElementById('telefono').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    </script>
+</body>
+</html>

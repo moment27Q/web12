@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sabor Gourmet</title>
+    <th:block th:replace="~{layout/base :: head}"></th:block>
+</head>
+<body>
+    <div th:replace="~{layout/base :: body(contenido=~{::main})}">
+        <main>
+            <!-- Header -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="btn-group me-2">
+                        <span class="badge bg-primary fs-6">
+                            <i class="bi bi-clock"></i> 
+                            <span id="current-time"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estadísticas Generales -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-primary shadow h-100 py-2 card-stats">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                        Pedidos Pendientes
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${pedidosPendientes}">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="bi bi-clipboard-check fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-success shadow h-100 py-2 card-stats">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                        Mesas Ocupadas
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${mesasOcupadas}">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="bi bi-table fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-info shadow h-100 py-2 card-stats">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                        Ventas Hoy
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${ventasHoy}">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="bi bi-cash-coin fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-warning shadow h-100 py-2 card-stats">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                        Total Ventas Hoy
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                        S/. <span th:text="${#numbers.formatDecimal(totalVentasHoy, 1, 2)}">0.00</span>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="bi bi-currency-dollar fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Segunda fila de estadísticas -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-secondary shadow h-100 py-2 card-stats">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">
+                                        Total Clientes
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${totalClientes}">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="bi bi-people fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-danger shadow h-100 py-2 card-stats">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                        Insumos Stock Bajo
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${insumosStockBajo}">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="bi bi-exclamation-triangle fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accesos Rápidos por Rol -->
+            <div class="row">
+                <!-- Panel para Mozos -->
+                <div class="col-lg-6 mb-4" sec:authorize="hasAnyRole('MOZO', 'ADMIN')">
+                    <div class="card shadow">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i class="bi bi-person-badge"></i> Panel de Mozo
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <a href="/pedidos/nuevo" class="btn btn-primary btn-block w-100">
+                                        <i class="bi bi-plus-circle"></i><br>
+                                        Nuevo Pedido
+                                    </a>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <a href="/mesas" class="btn btn-info btn-block w-100">
+                                        <i class="bi bi-table"></i><br>
+                                        Ver Mesas
+                                    </a>
+                                </div>
+                                <div class="col-6">
+                                    <a href="/pedidos" class="btn btn-success btn-block w-100">
+                                        <i class="bi bi-list-check"></i><br>
+                                        Mis Pedidos
+                                    </a>
+                                </div>
+                                <div class="col-6">
+                                    <a href="/mesas/disponibles" class="btn btn-warning btn-block w-100">
+                                        <i class="bi bi-check-circle"></i><br>
+                                        Mesas Libres
+                                    </a>
+                                </div>
+                                <div class="col-6">
+                                    <a href="/clientes" class="btn btn-secondary btn-block w-100">
+                                        <i class="bi bi-people"></i><br>
+                                        Clientes
+                                    </a>
+                                </div>
+                                <div class="col-6">
+                                    <a href="/clientes/nuevo" class="btn btn-outline-primary btn-block w-100">
+                                        <i class="bi bi-person-plus"></i><br>
+                                        Nuevo Cliente
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel para Cocineros -->
+                <div class="col-lg-6 mb-4" sec:authorize="hasAnyRole('COCINERO', 'ADMIN')">
+                    <div class="card shadow">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i class="bi bi-egg-fried"></i> Panel de Cocina
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <a href="/pedidos/cocina" class="btn btn-danger btn-block w-100">
+                                        <i class="bi bi-fire"></i><br>
+                                        Vista Cocina
+                                    </a>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <a href="/pedidos" class="btn btn-warning btn-block w-100">
+                                        <i class="bi bi-clock-history"></i><br>
+                                        Pedidos Activos
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel para Cajeros -->
+                <div class="col-lg-6 mb-4" sec:authorize="hasAnyRole('CAJERO', 'ADMIN')">
+                    <div class="card shadow">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i class="bi bi-cash-stack"></i> Panel de Caja
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <a href="/ventas/nueva" class="btn btn-success btn-block w-100">
+                                        <i class="bi bi-plus-circle"></i><br>
+                                        Nueva Venta
+                                    </a>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <a href="/ventas" class="btn btn-info btn-block w-100">
+                                        <i class="bi bi-receipt"></i><br>
+                                        Ver Ventas
+                                    </a>
+                                </div>
+                                <div class="col-12">
+                                    <a href="/ventas/reporte" class="btn btn-primary btn-block w-100">
+                                        <i class="bi bi-graph-up"></i><br>
+                                        Reportes
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel para Administradores -->
+                <div class="col-lg-6 mb-4" sec:authorize="hasRole('ADMIN')">
+                    <div class="card shadow">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i class="bi bi-gear"></i> Panel de Administración
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <a href="/admin/usuarios" class="btn btn-primary btn-block w-100">
+                                        <i class="bi bi-people"></i><br>
+                                        Usuarios
+                                    </a>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <a href="/inventario" class="btn btn-warning btn-block w-100">
+                                        <i class="bi bi-box-seam"></i><br>
+                                        Inventario
+                                    </a>
+                                </div>
+                                <div class="col-6">
+                                    <a href="/admin/mesas" class="btn btn-info btn-block w-100">
+                                        <i class="bi bi-table"></i><br>
+                                        Gestión Mesas
+                                    </a>
+                                </div>
+                                <div class="col-6">
+                                    <a href="/admin/auditoria" class="btn btn-secondary btn-block w-100">
+                                        <i class="bi bi-shield-check"></i><br>
+                                        Auditoría
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Actualizar hora actual
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('es-PE');
+            document.getElementById('current-time').textContent = timeString;
+        }
+        
+        updateTime();
+        setInterval(updateTime, 1000);
+    </script>
+</body>
+</html>

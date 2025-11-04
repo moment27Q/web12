@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo != null ? titulo + ' - Sabor Gourmet' : 'Sabor Gourmet'}">Sabor Gourmet</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+            color: #e67e22 !important;
+        }
+        .sidebar {
+            min-height: calc(100vh - 56px);
+            background-color: #f8f9fa;
+        }
+        .main-content {
+            min-height: calc(100vh - 56px);
+        }
+        .card-stats {
+            border-left: 4px solid #e67e22;
+        }
+        .btn-primary {
+            background-color: #e67e22;
+            border-color: #e67e22;
+        }
+        .btn-primary:hover {
+            background-color: #d35400;
+            border-color: #d35400;
+        }
+        .alert-dismissible .btn-close {
+            padding: 0.375rem 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="bi bi-shop"></i> Sabor Gourmet
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">
+                            <i class="bi bi-house"></i> Dashboard
+                        </a>
+                    </li>
+                    
+                    <!-- Menú para Mozos y Cocineros -->
+                    <li class="nav-item" sec:authorize="hasAnyRole('MOZO', 'COCINERO', 'ADMIN')">
+                        <a class="nav-link" href="/pedidos">
+                            <i class="bi bi-clipboard-check"></i> Pedidos
+                        </a>
+                    </li>
+                    
+                    <!-- Menú para Cocineros -->
+                    <li class="nav-item" sec:authorize="hasAnyRole('COCINERO', 'ADMIN')">
+                        <a class="nav-link" href="/menu/carta">
+                            <i class="bi bi-book"></i> Carta
+                        </a>
+                    </li>
+                    
+                    <!-- Menú para Mozos y Admin -->
+                    <li class="nav-item" sec:authorize="hasAnyRole('MOZO', 'ADMIN')">
+                        <a class="nav-link" href="/mesas">
+                            <i class="bi bi-table"></i> Mesas
+                        </a>
+                    </li>
+                    
+                    <!-- Menú para Mozos y Admin -->
+                    <li class="nav-item" sec:authorize="hasAnyRole('MOZO', 'ADMIN')">
+                        <a class="nav-link" href="/clientes">
+                            <i class="bi bi-people"></i> Clientes
+                        </a>
+                    </li>
+                    
+                    <!-- Menú para Cajeros y Admin -->
+                    <li class="nav-item" sec:authorize="hasAnyRole('CAJERO', 'ADMIN')">
+                        <a class="nav-link" href="/ventas">
+                            <i class="bi bi-cash-coin"></i> Ventas
+                        </a>
+                    </li>
+                    
+                    <!-- Menú solo para Admin -->
+                    <li class="nav-item dropdown" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-gear"></i> Administración
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/admin/usuarios">Usuarios</a></li>
+                            <li><a class="dropdown-item" href="/admin/mesas">Mesas</a></li>
+                            <li><a class="dropdown-item" href="/menu">Menú</a></li>
+                            <li><a class="dropdown-item" href="/inventario">Inventario</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/admin/auditoria">Auditoría</a></li>
+                        </ul>
+                    </li>
+                </ul>
+                
+                <!-- Usuario actual -->
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> 
+                            <span sec:authentication="name">Usuario</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><span class="dropdown-item-text" sec:authentication="authorities">Roles</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form th:action="@{/logout}" method="post" class="d-inline">
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Content Area -->
+            <main class="col-12 main-content p-4">
+                <!-- Alerts -->
+                <div th:if="${mensaje}" th:class="'alert alert-' + ${tipo} + ' alert-dismissible fade show'" role="alert">
+                    <span th:text="${mensaje}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                
+                <!-- Page Content -->
+                <div th:replace="${contenido}"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script>
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            var alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

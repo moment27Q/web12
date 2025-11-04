@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedidos - Sabor Gourmet</title>
+    <th:block th:replace="~{layout/base :: head}"></th:block>
+</head>
+<body>
+    <div th:replace="~{layout/base :: body(contenido=~{::main})}">
+        <main>
+            <!-- Header -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-clipboard-check"></i> Gestión de Pedidos
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="btn-group me-2">
+                        <a href="/pedidos/nuevo" class="btn btn-primary" sec:authorize="hasAnyRole('MOZO', 'ADMIN')">
+                            <i class="bi bi-plus-circle"></i> Nuevo Pedido
+                        </a>
+                        <a href="/pedidos/cocina" class="btn btn-warning" sec:authorize="hasAnyRole('COCINERO', 'ADMIN')">
+                            <i class="bi bi-fire"></i> Vista Cocina
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <select class="form-select" id="filtroEstado">
+                                        <option value="">Todos los estados</option>
+                                        <option value="PENDIENTE">Pendiente</option>
+                                        <option value="EN_PREPARACION">En Preparación</option>
+                                        <option value="LISTO">Listo</option>
+                                        <option value="ENTREGADO">Entregado</option>
+                                        <option value="CANCELADO">Cancelado</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control" id="buscarMesa" placeholder="Buscar por mesa...">
+                                </div>
+                                <div class="col-md-3">
+                                    <button class="btn btn-outline-secondary" onclick="limpiarFiltros()">
+                                        <i class="bi bi-arrow-clockwise"></i> Limpiar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Pedidos -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Lista de Pedidos</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="tablaPedidos">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Mesa</th>
+                                            <th>Mozo</th>
+                                            <th>Fecha/Hora</th>
+                                            <th>Estado</th>
+                                            <th>Total</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="pedido : ${pedidos}">
+                                            <td th:text="${pedido.id}">#001</td>
+                                            <td>
+                                                <span class="badge bg-info">
+                                                    Mesa <span th:text="${pedido.mesa.numero}">1</span>
+                                                </span>
+                                            </td>
+                                            <td th:text="${pedido.usuario.fullName}">Juan Pérez</td>
+                                            <td th:text="${#temporals.format(pedido.fechaHora, 'dd/MM/yyyy HH:mm')}">01/11/2024 14:30</td>
+                                            <td>
+                                                <span th:class="'badge ' + 
+                                                    (${pedido.estado.name()} == 'PENDIENTE' ? 'bg-warning' :
+                                                     ${pedido.estado.name()} == 'EN_PREPARACION' ? 'bg-primary' :
+                                                     ${pedido.estado.name()} == 'LISTO' ? 'bg-success' :
+                                                     ${pedido.estado.name()} == 'ENTREGADO' ? 'bg-info' : 'bg-danger')"
+                                                      th:text="${pedido.estado.name()}">
+                                                    PENDIENTE
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <strong>S/. <span th:text="${#numbers.formatDecimal(pedido.total, 1, 2)}">25.50</span></strong>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a th:href="@{/pedidos/{id}(id=${pedido.id})}" class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+                                                    
+                                                    <!-- Cambiar Estado -->
+                                                    <div class="btn-group" role="group">
+                                                        <button type="button" class="btn btn-sm btn-outline-warning dropdown-toggle" 
+                                                                data-bs-toggle="dropdown" sec:authorize="hasAnyRole('MOZO', 'COCINERO', 'ADMIN')">
+                                                            <i class="bi bi-arrow-repeat"></i>
+                                                        </button>
+                                                        <ul class="dropdown-menu">
+                                                            <li th:if="${pedido.estado.name() == 'PENDIENTE'}">
+                                                                <form th:action="@{/pedidos/{id}/cambiar-estado(id=${pedido.id})}" method="post" class="d-inline">
+                                                                    <input type="hidden" name="estado" value="EN_PREPARACION">
+                                                                    <button type="submit" class="dropdown-item">
+                                                                        <i class="bi bi-play-circle"></i> En Preparación
+                                                                    </button>
+                                                                </form>
+                                                            </li>
+                                                            <li th:if="${pedido.estado.name() == 'EN_PREPARACION'}">
+                                                                <form th:action="@{/pedidos/{id}/cambiar-estado(id=${pedido.id})}" method="post" class="d-inline">
+                                                                    <input type="hidden" name="estado" value="LISTO">
+                                                                    <button type="submit" class="dropdown-item">
+                                                                        <i class="bi bi-check-circle"></i> Listo
+                                                                    </button>
+                                                                </form>
+                                                            </li>
+                                                            <li th:if="${pedido.estado.name() == 'LISTO'}">
+                                                                <form th:action="@{/pedidos/{id}/cambiar-estado(id=${pedido.id})}" method="post" class="d-inline">
+                                                                    <input type="hidden" name="estado" value="ENTREGADO">
+                                                                    <button type="submit" class="dropdown-item">
+                                                                        <i class="bi bi-truck"></i> Entregado
+                                                                    </button>
+                                                                </form>
+                                                            </li>
+                                                            <li><hr class="dropdown-divider"></li>
+                                                            <li>
+                                                                <form th:action="@{/pedidos/{id}/cambiar-estado(id=${pedido.id})}" method="post" class="d-inline">
+                                                                    <input type="hidden" name="estado" value="CANCELADO">
+                                                                    <button type="submit" class="dropdown-item text-danger">
+                                                                        <i class="bi bi-x-circle"></i> Cancelar
+                                                                    </button>
+                                                                </form>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+
+                                                    <!-- Eliminar (solo admin y mozo) -->
+                                                    <form th:action="@{/pedidos/{id}/eliminar(id=${pedido.id})}" method="post" 
+                                                          class="d-inline" sec:authorize="hasAnyRole('MOZO', 'ADMIN')"
+                                                          onsubmit="return confirm('¿Está seguro de eliminar este pedido?')">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(pedidos)}">
+                                            <td colspan="7" class="text-center text-muted">
+                                                <i class="bi bi-inbox"></i> No hay pedidos registrados
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function limpiarFiltros() {
+            document.getElementById('filtroEstado').value = '';
+            document.getElementById('buscarMesa').value = '';
+            filtrarTabla();
+        }
+
+        function filtrarTabla() {
+            const filtroEstado = document.getElementById('filtroEstado').value.toLowerCase();
+            const buscarMesa = document.getElementById('buscarMesa').value.toLowerCase();
+            const tabla = document.getElementById('tablaPedidos');
+            const filas = tabla.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+            for (let i = 0; i < filas.length; i++) {
+                const fila = filas[i];
+                if (fila.cells.length > 1) {
+                    const estado = fila.cells[4].textContent.toLowerCase();
+                    const mesa = fila.cells[1].textContent.toLowerCase();
+                    
+                    const coincideEstado = filtroEstado === '' || estado.includes(filtroEstado);
+                    const coincideMesa = buscarMesa === '' || mesa.includes(buscarMesa);
+                    
+                    fila.style.display = coincideEstado && coincideMesa ? '' : 'none';
+                }
+            }
+        }
+
+        document.getElementById('filtroEstado').addEventListener('change', filtrarTabla);
+        document.getElementById('buscarMesa').addEventListener('input', filtrarTabla);
+    </script>
+</body>
+</html>
